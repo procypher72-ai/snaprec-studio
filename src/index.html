@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapRec Studio</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Studio Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="12" cy="12" r="4.2" fill="var(--record)" />
+            <circle cx="17.2" cy="6.8" r="1.3" fill="var(--accent)" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>SnapRec <span class="brand-sub">STUDIO</span></h1>
+        </div>
+        <div class="spec-chip" id="liveSpecPill" title="Active capture output specification">1080P · 30 FPS</div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Curated Theme Switcher -->
+        <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Studio theme">
+          <button class="theme-dot active" data-theme-pick="obsidian" title="Obsidian Signal — Matte Carbon & Signal Orange">
+            <span class="swatch-core" style="background:#ff5500; box-shadow: inset 0 0 0 2px #181816;"></span>
+          </button>
+          <button class="theme-dot" data-theme-pick="paper" title="Studio Paper — Daylight Alabaster & Deep Pine">
+            <span class="swatch-core" style="background:#f3f0e8; box-shadow: inset 0 0 0 2px #146c43;"></span>
+          </button>
+          <button class="theme-dot" data-theme-pick="brass" title="Forest Brass — Pine Charcoal & Champagne Gold">
+            <span class="swatch-core" style="background:#e2be78; box-shadow: inset 0 0 0 2px #131a17;"></span>
+          </button>
+          <button class="theme-dot" data-theme-pick="lime" title="Graphite & Acid Lime — Matte Graphite & Chartreuse">
+            <span class="swatch-core" style="background:#c9f658; box-shadow: inset 0 0 0 2px #19191c;"></span>
+          </button>
+        </div>
+
+        <div class="topbar-divider"></div>
+
+        <div id="diskSpacePill" class="disk-pill" title="Available free disk space">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z"/><path d="M4 15h16"/><circle cx="8" cy="17.5" r="0.7" fill="currentColor"/></svg>
+          <span id="diskSpaceText">-- GB</span>
+        </div>
+
+        <div class="save-dir-pill" title="Recordings output directory">
+          <svg class="ico ico-sm muted-ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+          <span id="saveDirText" class="save-dir-text">Loading...</span>
+          <button id="btnChangeDir" class="btn-mini">Change</button>
+          <button id="btnOpenDir" class="btn-mini icon-only" title="Open folder in Explorer">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
+          </button>
+        </div>
+
+        <button id="btnLibrary" class="btn-secondary">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16"/><path d="M17 4v16"/><path d="M3 9h4"/><path d="M3 15h4"/><path d="M17 9h4"/><path d="M17 15h4"/></svg>
+          <span>Library</span>
+          <span id="recCountBadge" class="count-pill">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Preview Monitor & Transport Dock -->
+      <section class="stage-column">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="previewCanvas" width="1920" height="1080"></canvas>
+
+          <div id="stageHint" class="stage-hint">
+            <span>Drag camera on stage</span>
+            <span class="hint-sep">·</span>
+            <span><kbd>Alt+1..5</kbd> Layout</span>
+            <span class="hint-sep">·</span>
+            <span><kbd>Ctrl+Shift+Z</kbd> Zoom</span>
+          </div>
+
+          <div id="liveBadge" class="live-badge hidden">
+            <span class="live-dot"></span>
+            <span id="liveBadgeText">REC</span>
+          </div>
+
+          <!-- Global FFmpeg Export Progress Banner -->
+          <div id="globalProgressBar" class="progress-toast hidden">
+            <div class="progress-toast-row">
+              <span id="globalProgressLabel">Processing...</span>
+              <span id="globalProgressPct" class="mono">0%</span>
+            </div>
+            <div class="progress-track"><div id="globalProgressFill" class="progress-fill"></div></div>
+          </div>
+
+          <!-- Countdown Overlay -->
+          <div id="countdownOverlay" class="countdown-overlay hidden">
+            <div id="countdownNumber" class="countdown-number">3</div>
+            <div class="countdown-sub">STARTING CAPTURE</div>
+          </div>
+        </div>
+
+        <!-- Hardware-Inspired Transport Dock -->
+        <div class="action-bar">
+          <div class="action-left">
+            <button id="btnRecord" class="btn-record">
+              <span class="rec-circle"></span>
+              <span id="btnRecordLabel">Start Recording</span>
+            </button>
+
+            <button id="btnPause" class="btn-secondary hidden">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+              <span>Pause</span>
+            </button>
+
+            <div id="timerBox" class="timer-box hidden">
+              <span id="timerText" class="mono">00:00</span>
+              <span id="sizeText" class="size-text mono">0.0 MB</span>
+            </div>
+          </div>
+
+          <div class="action-right quick-tools">
+            <button id="btnQuickZoom" class="btn-tool" title="Smooth Cursor Zoom (Ctrl+Shift+Z)">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+              <span>Zoom</span>
+            </button>
+            <button id="btnQuickDraw" class="btn-tool" title="Live Annotate on Screen (Ctrl+Shift+D)">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Draw</span>
+            </button>
+            <button id="btnQuickPrompter" class="btn-tool" title="Hidden Teleprompter (Invisible in Recording)">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8"/><path d="M8 13h6"/><path d="M8 17h4"/></svg>
+              <span>Prompter</span>
+            </button>
+            <button id="btnQuickChapter" class="btn-tool hidden" title="Drop Chapter Bookmark (Ctrl+Shift+K)">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M5 4v16"/><path d="M5 5h12l-2.5 4L17 13H5"/></svg>
+              <span id="chapterCount" class="mono">0</span>
+            </button>
+            <button id="btnQuickShot" class="btn-tool icon-only" title="Instant HD Screenshot (Ctrl+Shift+S)">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </button>
+            <div class="dock-sep"></div>
+            <button id="btnFloatBubble" class="btn-bubble" title="Float circular webcam over all apps (Ctrl+Shift+B)">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 17.5a5.5 5.5 0 0 1 9 0"/></svg>
+              <span id="btnBubbleLabel">Bubble</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="status-strip">
+          <div class="status-left">
+            <span class="status-led"></span>
+            <span id="statusMessage">Ready — pick a preset or screen, then click Start Recording.</span>
+          </div>
+          <span class="shortcuts-hint">
+            <kbd>Ctrl+Shift+R</kbd> Rec
+            <span class="hint-sep">·</span>
+            <kbd>Ctrl+Shift+Z</kbd> Zoom
+            <span class="hint-sep">·</span>
+            <kbd>Ctrl+Shift+D</kbd> Draw
+            <span class="hint-sep">·</span>
+            <kbd>Alt+1..5</kbd> Layout
+          </span>
+        </div>
+      </section>
+
+      <!-- Right: Studio Inspector Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-tabs" id="sidebarTabs">
+          <button class="tab-btn active" data-tab="scene">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8"/></svg>
+            <span>Scene</span>
+          </button>
+          <button class="tab-btn" data-tab="camera">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 10l4.5-2.7A1 1 0 0 1 21 8.2v7.6a1 1 0 0 1-1.5.9L15 14"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>
+            <span>Camera</span>
+          </button>
+          <button class="tab-btn" data-tab="audio">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+            <span>Audio</span>
+          </button>
+          <button class="tab-btn" data-tab="pro">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            <span>Export</span>
+          </button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <!-- TAB 1: SCENE, REGION, BACKDROPS & ZOOM -->
+          <div class="tab-panel active" data-panel="scene">
+            <!-- Scene Presets -->
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Scene Presets</div>
+                <button id="btnSavePreset" class="btn-mini accent">+ Save</button>
+              </div>
+              <div class="preset-row">
+                <select id="presetSelect">
+                  <option value="custom">Select quick preset...</option>
+                  <option value="youtube-1080p60">YouTube Studio — 1080p 60fps · Backdrop · Podcast Mic</option>
+                  <option value="coding-tutorial">Coding Tutorial — 1080p · Circle · Zoom · Crisp Mic</option>
+                  <option value="reels-916">Reels / Shorts — 9:16 Vertical · Warm Amber</option>
+                  <option value="quick-bug">Quick Bug Report — 720p · Screen Only · Fast</option>
+                </select>
+              </div>
+            </section>
+
+            <!-- Layout Mode -->
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Composition Layout</div>
+                <span class="section-meta mono">Alt+1..5</span>
+              </div>
+              <div class="layout-grid" id="layoutGrid">
+                <button class="layout-btn active" data-layout="pip-circle">
+                  <svg class="layout-wire" viewBox="0 0 44 28" fill="none">
+                    <rect x="2" y="2" width="40" height="24" rx="4" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+                    <circle cx="11" cy="19" r="5" fill="currentColor"/>
+                  </svg>
+                  <span>Circle Corner</span>
+                </button>
+                <button class="layout-btn" data-layout="pip-rect">
+                  <svg class="layout-wire" viewBox="0 0 44 28" fill="none">
+                    <rect x="2" y="2" width="40" height="24" rx="4" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+                    <rect x="6" y="14" width="13" height="9" rx="2.5" fill="currentColor"/>
+                  </svg>
+                  <span>Rounded PiP</span>
+                </button>
+                <button class="layout-btn" data-layout="split">
+                  <svg class="layout-wire" viewBox="0 0 44 28" fill="none">
+                    <rect x="2" y="3" width="13" height="22" rx="3" fill="currentColor" opacity="0.85"/>
+                    <rect x="18" y="3" width="24" height="22" rx="3" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+                  </svg>
+                  <span>Side-by-Side</span>
+                </button>
+                <button class="layout-btn" data-layout="screen-only">
+                  <svg class="layout-wire" viewBox="0 0 44 28" fill="none">
+                    <rect x="2" y="2" width="40" height="24" rx="4" stroke="currentColor" stroke-width="1.8"/>
+                    <line x1="15" y1="22" x2="29" y2="22" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+                  </svg>
+                  <span>Screen Only</span>
+                </button>
+                <button class="layout-btn layout-wide" data-layout="camera-only">
+                  <svg class="layout-wire" viewBox="0 0 44 28" fill="none">
+                    <rect x="2" y="2" width="40" height="24" rx="4" stroke="currentColor" stroke-width="1.6" opacity="0.55"/>
+                    <circle cx="22" cy="11.5" r="3.6" fill="currentColor"/>
+                    <path d="M15 21.5c1.3-3.2 12.7-3.2 14 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  <span>Camera Only</span>
+                </button>
+              </div>
+
+              <div id="splitOptions" class="sub-options hidden">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="chkSwapSplit" />
+                  <span>Swap Left / Right (Screen Left, Cam Right)</span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Screen Source & Region -->
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Capture Source</div>
+                <div class="mini-btn-group">
+                  <button id="btnPickRegion" class="btn-mini accent" title="Drag a box on screen to capture only that area">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+                    <span>Region</span>
+                  </button>
+                  <button id="btnPickSource" class="btn-mini">Switch</button>
+                </div>
+              </div>
+              <div class="source-preview-row">
+                <div class="source-thumb-wrap">
+                  <img id="selectedSourceThumb" class="source-mini-thumb" alt="" />
+                </div>
+                <div class="source-meta">
+                  <div id="selectedSourceName" class="source-name">Entire Screen</div>
+                  <div id="selectedSourceType" class="source-type">Auto-selected</div>
+                </div>
+              </div>
+              <div id="regionBadgeRow" class="region-badge-row hidden">
+                <span id="regionBadgeText" class="mono">Custom Area Active</span>
+                <button id="btnClearRegion" class="btn-mini">Reset</button>
+              </div>
+            </section>
+
+            <!-- Studio Backdrop & Frame -->
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Backdrop & Frame</div>
+              </div>
+              <div class="backdrop-grid" id="backdropGrid">
+                <button class="bg-chip active" data-bg="none" title="No Padding">None</button>
+                <button class="bg-chip" data-bg="clay" style="background:linear-gradient(135deg,#2b1c17,#9a3412,#d97706)">Clay</button>
+                <button class="bg-chip" data-bg="sage" style="background:linear-gradient(135deg,#0d1f18,#1f513f,#5e9e82)">Forest</button>
+                <button class="bg-chip" data-bg="ocean" style="background:linear-gradient(135deg,#0c1b29,#155e75,#38bdf8)">Nordic</button>
+                <button class="bg-chip" data-bg="midnight" style="background:linear-gradient(135deg,#141413,#272623,#46443e)">Carbon</button>
+                <button class="bg-chip" data-bg="sunset" style="background:linear-gradient(135deg,#3b1219,#b91c1c,#f59e0b)">Ember</button>
+              </div>
+              <div class="two-col" style="margin-top:12px;">
+                <div class="field">
+                  <div class="label-row"><label>Padding</label><span id="padVal" class="mono">0%</span></div>
+                  <input type="range" id="rngPadding" min="0" max="12" value="0" />
+                </div>
+                <div class="field">
+                  <div class="label-row"><label>Corner Radius</label><span id="radVal" class="mono">16px</span></div>
+                  <input type="range" id="rngRadius" min="0" max="36" value="16" />
+                </div>
+              </div>
+            </section>
+
+            <!-- Smooth Zoom & HUD -->
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Cursor Zoom & HUD</div>
+                <label class="switch">
+                  <input type="checkbox" id="chkZoomActive" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="field">
+                <div class="label-row"><label>Magnification</label><span id="zoomFactorVal" class="mono">1.8×</span></div>
+                <input type="range" id="rngZoomFactor" min="13" max="28" value="18" />
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkSpotlight" />
+                <span>Cursor spotlight halo ring</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkKeyHud" checked />
+                <span>Show live action HUD toast in video</span>
+              </label>
+            </section>
+          </div>
+
+          <!-- TAB 2: CAMERA, FX, BACKGROUND BLUR & BRANDING -->
+          <div class="tab-panel" data-panel="camera">
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Webcam & Frame</div>
+                <label class="switch">
+                  <input type="checkbox" id="chkCameraOn" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label for="cameraSelect">Camera Device</label>
+                <select id="cameraSelect"></select>
+              </div>
+
+              <div id="pipOptions">
+                <div class="field">
+                  <label>Quick Corner Anchor</label>
+                  <div class="corner-grid">
+                    <button class="corner-btn" data-corner="tl">Top Left</button>
+                    <button class="corner-btn" data-corner="tr">Top Right</button>
+                    <button class="corner-btn active" data-corner="bl">Bottom Left</button>
+                    <button class="corner-btn" data-corner="br">Bottom Right</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="pipSizeRange">Camera Size (Chota / Bada)</label>
+                    <div class="inline-stepper">
+                      <button type="button" class="step-btn" data-pip-size="16" title="Small (16%)">S</button>
+                      <button type="button" class="step-btn" data-pip-size="26" title="Medium (26%)">M</button>
+                      <button type="button" class="step-btn" data-pip-size="38" title="Large (38%)">L</button>
+                      <span id="pipSizeValue" class="mono">26%</span>
+                    </div>
+                  </div>
+                  <input type="range" id="pipSizeRange" min="10" max="52" value="26" />
+                </div>
+
+                <div class="field">
+                  <label>Ring Accent</label>
+                  <div class="color-swatches" id="borderSwatches">
+                    <button class="swatch active" data-color="#ff5500" style="background:#ff5500" title="Signal Orange"></button>
+                    <button class="swatch" data-color="#e2be78" style="background:#e2be78" title="Champagne Brass"></button>
+                    <button class="swatch" data-color="#2dd4a0" style="background:#2dd4a0" title="Studio Mint"></button>
+                    <button class="swatch" data-color="#c9f658" style="background:#c9f658" title="Acid Lime"></button>
+                    <button class="swatch" data-color="#ef3e36" style="background:#ef3e36" title="Crimson"></button>
+                    <button class="swatch" data-color="#f4f1ea" style="background:#f4f1ea" title="Warm Bone"></button>
+                    <button class="swatch" data-color="gradient" style="background:conic-gradient(#ff5500,#e2be78,#2dd4a0,#ef3e36,#ff5500)" title="Animated Studio Ring"></button>
+                    <button class="swatch swatch-none" data-color="none" title="No Border">
+                      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:10px;">
+                <div class="label-row">
+                  <label for="rngCamZoom">Camera Lens Zoom</label>
+                  <div class="inline-stepper">
+                    <button type="button" id="btnCamZoomOut" class="step-btn" title="Zoom Out">−</button>
+                    <button type="button" id="btnCamZoomReset" class="step-btn" title="Reset 1.0×">1×</button>
+                    <button type="button" id="btnCamZoomIn" class="step-btn" title="Zoom In">+</button>
+                    <span id="camZoomVal" class="mono">1.0×</span>
+                  </div>
+                </div>
+                <input type="range" id="rngCamZoom" min="10" max="25" value="10" />
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkMirrorCam" checked />
+                <span>Mirror camera horizontally</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkSyncBubble" checked />
+                <span>Sync position with Floating Bubble</span>
+              </label>
+            </section>
+
+            <!-- Webcam Background & Filters -->
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Optics & Color Grade</div>
+                <button id="btnResetCamFx" class="btn-mini">Reset</button>
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label>Background FX</label>
+                  <select id="camBgMode">
+                    <option value="none">None (Original)</option>
+                    <option value="portrait-blur">Portrait Depth Blur</option>
+                    <option value="studio-vignette">Studio Vignette</option>
+                    <option value="green-screen">Green Screen Chroma</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Chroma Fill</label>
+                  <select id="camBgStyle">
+                    <option value="dark">Carbon Minimal</option>
+                    <option value="sunset">Warm Ember</option>
+                    <option value="indigo">Deep Cobalt</option>
+                    <option value="blur">Soft Bokeh</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="label-row"><label>Exposure / Brightness</label><span id="camBrightVal" class="mono">100%</span></div>
+                <input type="range" id="rngCamBright" min="65" max="145" value="100" />
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <div class="label-row"><label>Contrast</label><span id="camContrastVal" class="mono">100%</span></div>
+                  <input type="range" id="rngCamContrast" min="65" max="145" value="100" />
+                </div>
+                <div class="field">
+                  <div class="label-row"><label>Saturation</label><span id="camSatVal" class="mono">100%</span></div>
+                  <input type="range" id="rngCamSat" min="0" max="175" value="100" />
+                </div>
+              </div>
+            </section>
+
+            <!-- Branding: Watermark & Lower-Third -->
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Lower-Third & Watermark</div>
+                <label class="switch" title="Show Lower-Third Banner on video">
+                  <input type="checkbox" id="chkLowerThird" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="two-col">
+                <div class="field">
+                  <label>Presenter Name</label>
+                  <input type="text" id="txtLowerTitle" class="text-input" placeholder="e.g. Alex Rivera" />
+                </div>
+                <div class="field">
+                  <label>Role / Channel</label>
+                  <input type="text" id="txtLowerSub" class="text-input" placeholder="e.g. Product Demo" />
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:10px;">
+                <div class="label-row">
+                  <label>Logo Overlay (PNG)</label>
+                  <div class="mini-btn-group">
+                    <button id="btnUploadLogo" class="btn-mini accent">Upload</button>
+                    <button id="btnClearLogo" class="btn-mini hidden">Remove</button>
+                  </div>
+                </div>
+                <div id="logoFileName" class="tiny-muted mono">No logo uploaded</div>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 3: STUDIO AUDIO ENGINE -->
+          <div class="tab-panel" data-panel="audio">
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Microphone Input</div>
+                <label class="switch">
+                  <input type="checkbox" id="chkMicOn" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label for="micSelect">Input Device</label>
+                <select id="micSelect"></select>
+              </div>
+
+              <div class="field">
+                <div class="label-row"><label>Gain</label><span id="micVolVal" class="mono">100%</span></div>
+                <input type="range" id="rngMicVol" min="0" max="200" value="100" />
+              </div>
+
+              <div class="vu-label-row">
+                <span>LIVE LEVEL</span>
+                <span class="mono">-60 &nbsp; -24 &nbsp; -6 &nbsp; 0 dB</span>
+              </div>
+              <div class="meter-track" title="Live Microphone Level">
+                <div id="micMeterFill" class="meter-fill"></div>
+              </div>
+            </section>
+
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">System Audio Loopback</div>
+                <label class="switch">
+                  <input type="checkbox" id="chkSystemAudio" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="label-row"><label>Desktop Volume</label><span id="sysVolVal" class="mono">85%</span></div>
+                <input type="range" id="rngSysVol" min="0" max="200" value="85" />
+              </div>
+
+              <div class="vu-label-row">
+                <span>DESKTOP BUS</span>
+                <span class="mono">STEREO</span>
+              </div>
+              <div class="meter-track" title="Live System Audio Level">
+                <div id="sysMeterFill" class="meter-fill sys"></div>
+              </div>
+            </section>
+
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Voice Enhancer (DSP)</div>
+              </div>
+              <div class="field">
+                <label>EQ Profile</label>
+                <select id="voicePresetSelect">
+                  <option value="podcast" selected>Podcast Warm (Recommended)</option>
+                  <option value="crisp">Crisp Tutorial Clarity</option>
+                  <option value="broadcast">Deep Broadcast Radio</option>
+                  <option value="raw">Raw Unprocessed</option>
+                </select>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkNoiseGate" checked />
+                <span>Real-time noise gate (cuts fan hum)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkCompressor" checked />
+                <span>Dynamics compressor (even loudness)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkAutoDuck" />
+                <span>Smart auto-ducking (dips PC audio on speech)</span>
+              </label>
+            </section>
+          </div>
+
+          <!-- TAB 4: EXPORT, QUALITY & HOTKEYS -->
+          <div class="tab-panel" data-panel="pro">
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Video Quality & Output</div>
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label for="resSelect">Resolution</label>
+                  <select id="resSelect">
+                    <option value="1920x1080" selected>1080p Full HD (16:9)</option>
+                    <option value="1280x720">720p HD (16:9)</option>
+                    <option value="2560x1440">1440p 2K QHD</option>
+                    <option value="3840x2160">4K Ultra HD</option>
+                    <option value="1080x1920">1080×1920 (9:16 Reels)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="fpsSelect">Frame Rate</label>
+                  <select id="fpsSelect">
+                    <option value="30" selected>30 FPS</option>
+                    <option value="60">60 FPS (Smooth)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="field">
+                  <label for="countdownSelect">Countdown</label>
+                  <select id="countdownSelect">
+                    <option value="0">Off</option>
+                    <option value="3" selected>3 Seconds</option>
+                    <option value="5">5 Seconds</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="autoStopSelect">Auto-Stop Timer</label>
+                  <select id="autoStopSelect">
+                    <option value="0" selected>Unlimited</option>
+                    <option value="5">5 Minutes</option>
+                    <option value="15">15 Minutes</option>
+                    <option value="30">30 Minutes</option>
+                    <option value="60">60 Minutes</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="formatSelect">Recording Codec</label>
+                <select id="formatSelect"></select>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkAutoMp4" />
+                <span>Auto-convert to Universal MP4 (H.264) on Stop</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkAutoMinimize" checked />
+                <span>Minimize studio & show floating pill on Record</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkMinTray" />
+                <span>Keep running in System Tray on Close</span>
+              </label>
+            </section>
+
+            <section class="inspector-section">
+              <div class="section-header">
+                <div class="section-title">Global Hotkeys</div>
+                <button id="btnSaveHotkeys" class="btn-mini accent">Apply</button>
+              </div>
+              <div class="hotkey-grid">
+                <label>Rec / Stop <input id="hkRecord" class="text-input mono" value="CommandOrControl+Shift+R" /></label>
+                <label>Pause <input id="hkPause" class="text-input mono" value="CommandOrControl+Shift+P" /></label>
+                <label>Bubble <input id="hkBubble" class="text-input mono" value="CommandOrControl+Shift+B" /></label>
+                <label>Mic Mute <input id="hkMic" class="text-input mono" value="CommandOrControl+Shift+M" /></label>
+                <label>Smooth Zoom <input id="hkZoom" class="text-input mono" value="CommandOrControl+Shift+Z" /></label>
+                <label>Live Draw <input id="hkAnnotate" class="text-input mono" value="CommandOrControl+Shift+D" /></label>
+                <label>Chapter <input id="hkChapter" class="text-input mono" value="CommandOrControl+Shift+K" /></label>
+                <label>Snapshot <input id="hkShot" class="text-input mono" value="CommandOrControl+Shift+S" /></label>
+              </div>
+              <div class="tiny-muted" style="margin-top:8px;">Accelerator syntax: <code class="mono">CommandOrControl+Shift+R</code></div>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Source Picker Modal -->
+  <div id="sourceModal" class="modal hidden">
+    <div class="modal-backdrop" id="sourceModalBackdrop"></div>
+    <div class="modal-dialog large">
+      <div class="modal-header">
+        <div>
+          <h2>Select Capture Source</h2>
+          <p class="modal-sub">Choose an entire display or an individual application window</p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnRefreshSources" class="btn-mini">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button id="btnCloseSourceModal" class="btn-close" aria-label="Close">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="source-section-label">Displays</div>
+        <div id="screensGrid" class="sources-grid"></div>
+
+        <div class="source-section-label" style="margin-top:20px;">Application Windows</div>
+        <div id="windowsGrid" class="sources-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Studio Library & Timeline Trimmer Modal -->
+  <div id="libraryModal" class="modal hidden">
+    <div class="modal-backdrop" id="libraryModalBackdrop"></div>
+    <div class="modal-dialog xlarge">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <svg class="ico ico-lg accent-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16"/><path d="M17 4v16"/><path d="M3 9h4"/><path d="M3 15h4"/><path d="M17 9h4"/><path d="M17 15h4"/></svg>
+          <div>
+            <h2>Studio Library & Trimmer</h2>
+            <p class="modal-sub">Preview, cut, and export to MP4, GIF, 9:16 Reels, or MP3</p>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <input type="text" id="librarySearch" class="text-input search-box" placeholder="Filter recordings..." />
+          <button id="btnImportVideo" class="btn-mini accent" title="Import any MP4/WebM/MKV/MOV from your PC to auto-edit">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Import Video</span>
+          </button>
+          <button id="btnLibraryOpenFolder" class="btn-mini">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+            <span>Open Folder</span>
+          </button>
+          <button id="btnCloseLibraryModal" class="btn-close" aria-label="Close">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body library-layout">
+        <div id="recordingsList" class="recordings-list"></div>
+
+        <div class="library-right-col">
+          <div class="library-player-pane">
+            <video id="libraryPlayer" controls playsinline></video>
+            <canvas id="libraryCuePreview" width="1280" height="720" class="cue-preview-canvas hidden"></canvas>
+            <div id="libraryCaptionPreview" class="caption-preview-pill hidden"></div>
+            <div id="libraryPlayerEmpty" class="library-empty-player">
+              <svg class="ico empty-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <div>Select a recording on the left to preview, trim, or AI auto-edit.</div>
+            </div>
+          </div>
+
+          <!-- Built-in Trimmer + AI Auto-Edit Suite -->
+          <div id="editorToolbar" class="editor-toolbar hidden">
+            <div class="editor-mode-tabs" id="editorModeTabs">
+              <button class="editor-mode-btn active" data-editor-mode="trim">Timeline Trimmer & Export</button>
+              <button class="editor-mode-btn" data-editor-mode="autoedit">Auto-Edit · Silence · AI Visuals · SFX</button>
+            </div>
+
+            <!-- MODE A: QUICK TIMELINE TRIMMER -->
+            <div class="editor-mode-pane active" data-editor-pane="trim">
+              <div class="trim-header">
+                <div class="trim-title-wrap">
+                  <span class="trim-title">Timeline Trimmer</span>
+                  <span id="trimDurationText" class="trim-dur-chip mono">00:00</span>
+                </div>
+                <div class="trim-mode-group">
+                  <select id="trimModeSelect" class="mini-select">
+                    <option value="keep">Keep Selected Range</option>
+                    <option value="cut-middle">Cut Out Middle Range</option>
+                  </select>
+                  <button id="btnSetIn" class="btn-mini">Set In</button>
+                  <button id="btnSetOut" class="btn-mini">Set Out</button>
+                </div>
+              </div>
+
+              <!-- Visual Dual-Range Timeline Track -->
+              <div class="visual-timeline">
+                <div class="vt-track">
+                  <div id="trimTrackHighlight" class="vt-range"></div>
+                  <div id="trimPlayhead" class="vt-playhead"></div>
+                </div>
+                <div class="trim-sliders">
+                  <div class="trim-row">
+                    <div class="trim-row-head"><span>IN POINT</span><strong id="trimStartText" class="mono">00:00</strong></div>
+                    <input type="range" id="rngTrimStart" min="0" max="100" step="0.1" value="0" />
+                  </div>
+                  <div class="trim-row">
+                    <div class="trim-row-head"><span>OUT POINT</span><strong id="trimEndText" class="mono">00:00</strong></div>
+                    <input type="range" id="rngTrimEnd" min="0" max="100" step="0.1" value="100" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="export-actions">
+                <button id="btnExportTrim" class="btn-export primary">Export Trimmed MP4</button>
+                <button id="btnExportMp4" class="btn-export">Universal MP4</button>
+                <button id="btnExportGif" class="btn-export">HD GIF</button>
+                <button id="btnExportReels" class="btn-export">9:16 Reels</button>
+                <button id="btnExportAudio" class="btn-export">MP3 Audio</button>
+              </div>
+            </div>
+
+            <!-- MODE B: AUTO-EDIT (SILENCE CUT + AI EXAMPLE VISUALS + SFX & BGM) -->
+            <div class="editor-mode-pane" data-editor-pane="autoedit">
+              <div class="autoedit-scroll">
+                <!-- 1. Offline Auto Silence Remover -->
+                <div class="ae-block">
+                  <div class="ae-block-head">
+                    <label class="checkbox-row" style="margin-top:0;">
+                      <input type="checkbox" id="chkAeSilence" checked />
+                      <span class="ae-title">Remove Dead Silence (Jump-Cut · Offline)</span>
+                    </label>
+                    <div class="ae-head-right">
+                      <span id="aeSilenceBadge" class="ae-stat-pill mono">Not scanned</span>
+                      <button id="btnScanSilence" class="btn-mini accent">Scan Silence</button>
+                    </div>
+                  </div>
+                  <div class="ae-three-col">
+                    <div class="ae-mini-field">
+                      <div class="label-row"><label>Threshold</label><span id="aeNoiseVal" class="mono">-32 dB</span></div>
+                      <input type="range" id="rngAeNoise" min="-50" max="-18" value="-32" />
+                    </div>
+                    <div class="ae-mini-field">
+                      <div class="label-row"><label>Min Pause</label><span id="aeMinSilVal" class="mono">0.6s</span></div>
+                      <input type="range" id="rngAeMinSil" min="3" max="20" value="6" />
+                    </div>
+                    <div class="ae-mini-field">
+                      <div class="label-row"><label>Breath Pad</label><span id="aePadVal" class="mono">0.15s</span></div>
+                      <input type="range" id="rngAePad" min="0" max="35" value="15" />
+                    </div>
+                  </div>
+                  <!-- Visual Silence Cut Map -->
+                  <div id="aeSilenceMapWrap" class="ae-sil-map-wrap hidden">
+                    <div id="aeSilenceMap" class="ae-sil-track" title="Red blocks show silent pauses that will be removed. Click a block to inspect."></div>
+                    <div class="ae-sil-legend">
+                      <span><i class="leg-dot keep"></i>Speech</span>
+                      <span><i class="leg-dot cut"></i>Cut Pause (click to inspect)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. AI Example Visualizer, Captions & Motion Cards -->
+                <div class="ae-block">
+                  <div class="ae-block-head">
+                    <span class="ae-title">AI Example Visualizer & Captions</span>
+                    <div class="ae-head-right">
+                      <button id="btnAddManualCue" class="btn-mini">+ Add Card at Playhead</button>
+                      <button id="btnAiAnalyze" class="btn-mini accent">Analyze Audio with AI</button>
+                    </div>
+                  </div>
+                  <div class="ae-api-row">
+                    <input type="password" id="txtGeminiKey" class="text-input mono" placeholder="Paste Gemini API Key (optional — free at aistudio.google.com)" />
+                    <span id="aeAiStatus" class="tiny-muted">Supports Hindi, Hinglish & English</span>
+                  </div>
+                  <div class="ae-captions-bar">
+                    <div class="ae-cap-left">
+                      <label class="checkbox-row" style="margin-top:0;">
+                        <input type="checkbox" id="chkAeBurnCaptions" checked />
+                        <span>Burn-in AI Captions</span>
+                      </label>
+                      <label class="checkbox-row" style="margin-top:0;">
+                        <input type="checkbox" id="chkAeExportSrt" checked />
+                        <span>Export .SRT</span>
+                      </label>
+                    </div>
+                    <span id="aeCaptionsCount" class="ae-stat-pill mono">0 captions</span>
+                  </div>
+                  <div id="autoCuesList" class="ae-cue-list">
+                    <div class="tiny-muted">No visual cards yet. Click "Analyze Audio with AI" to auto-detect examples &amp; captions, or "+ Add Card at Playhead" to build one offline.</div>
+                  </div>
+                </div>
+
+                <!-- 3. Sound Effects & Auto-Ducked Background Music -->
+                <div class="ae-block">
+                  <div class="ae-block-head">
+                    <span class="ae-title">Sound Effects & Background Music</span>
+                    <label class="checkbox-row" style="margin-top:0;">
+                      <input type="checkbox" id="chkAeSfx" checked />
+                      <span>Auto SFX on Cards</span>
+                    </label>
+                  </div>
+                  <div class="ae-bgm-grid">
+                    <div class="field" style="margin-bottom:0;">
+                      <label>Background Music</label>
+                      <div class="ae-bgm-pick-row">
+                        <select id="aeBgmSelect">
+                          <option value="none">None</option>
+                          <option value="ambient">Built-in Studio Ambient Bed</option>
+                          <option value="custom">Custom MP3 / WAV File...</option>
+                        </select>
+                        <button id="btnPreviewBgm" class="btn-mini hidden" title="Preview Background Music">Listen</button>
+                        <button id="btnPickBgm" class="btn-mini hidden">Browse</button>
+                      </div>
+                      <div id="aeBgmFileName" class="tiny-muted mono hidden" style="margin-top:4px;"></div>
+                    </div>
+                    <div class="ae-mini-field">
+                      <div class="label-row"><label>Music Volume</label><span id="aeBgmVolVal" class="mono">16%</span></div>
+                      <input type="range" id="rngAeBgmVol" min="4" max="50" value="16" />
+                      <label class="checkbox-row" style="margin-top:5px;">
+                        <input type="checkbox" id="chkAeAutoDuck" checked />
+                        <span>Auto-duck music under voice</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="export-actions" style="margin-top:2px;">
+                <button id="btnRenderAutoEdit" class="btn-export primary">Render Auto-Edited MP4</button>
+                <span id="aeSummaryNote" class="tiny-muted" style="align-self:center;">Combines jump-cuts, animated example cards, SFX & ducked music.</span>
+              </div>
+            </div>
+
+            <div id="libProgressBox" class="lib-progress hidden">
+              <div class="progress-toast-row">
+                <span id="libProgressTask">Exporting...</span>
+                <span id="libProgressPct" class="mono">0%</span>
+              </div>
+              <div class="progress-track"><div id="libProgressFill" class="progress-fill"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden video elements feeding the Canvas Compositor -->
+  <video id="screenVideo" autoplay playsinline muted class="hidden-media"></video>
+  <video id="camVideo" autoplay playsinline muted class="hidden-media"></video>
+
+  <script src="audio-dsp.js"></script>
+  <script src="webcam-fx.js"></script>
+  <script src="visual-renderer.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

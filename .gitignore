@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+*.log
+npm-debug.log*
+.env
+.env.local
+snaprec-config.json
+.DS_Store
+Thumbs.db

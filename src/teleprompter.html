@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <title>SnapRec Teleprompter</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: var(--font-ui);
+      color: var(--text-primary);
+    }
+
+    .shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg), var(--inner-highlight);
+    }
+
+    .header {
+      padding: 7px 12px;
+      background: var(--surface-glass-strong);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      -webkit-app-region: drag;
+    }
+
+    .title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      -webkit-app-region: no-drag;
+    }
+
+    button {
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+    button:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+    button.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    button.close:hover {
+      background: var(--record);
+      border-color: var(--record);
+      color: #ffffff;
+    }
+
+    .slider-grp {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    input[type="range"] {
+      width: 56px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Subtle side reading-guide chevrons (no harsh line cutting across text) */
+    .eye-marker {
+      position: absolute;
+      top: 32%;
+      width: 7px;
+      height: 12px;
+      background: var(--accent);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.85;
+    }
+    .eye-marker.left {
+      left: 0;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+    .eye-marker.right {
+      right: 0;
+      clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    }
+
+    #scriptArea {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.55;
+      padding: 28px 24px 180px;
+      overflow-y: auto;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 76%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 76%, transparent 100%);
+    }
+
+    #scriptArea::-webkit-scrollbar { width: 5px; }
+    #scriptArea::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <div class="header">
+      <span class="title">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8"/><path d="M8 13h6"/><path d="M8 17h4"/></svg>
+        <span>TELEPROMPTER · HIDDEN FROM CAPTURE</span>
+      </span>
+      <div class="controls">
+        <button id="btnPlay">Scroll</button>
+        <button id="btnReset" title="Back to top">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <label class="slider-grp">SPD <input id="rngSpeed" type="range" min="10" max="120" value="36" /></label>
+        <label class="slider-grp">TXT <input id="rngSize" type="range" min="14" max="38" value="22" /></label>
+        <button id="btnClose" class="close" title="Close">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="viewport">
+      <div class="eye-marker left"></div>
+      <div class="eye-marker right"></div>
+      <textarea id="scriptArea" spellcheck="false">Welcome back! Today I am going to show you something awesome...
+
+Paste your script here, adjust speed &amp; font size, and hit Scroll.
+
+This Teleprompter stays right near your webcam so you keep natural eye contact — and it is 100% invisible in your recorded video.</textarea>
+    </div>
+  </div>
+  <script src="teleprompter.js"></script>
+</body>
+</html>

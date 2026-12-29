@@ -1,0 +1,245 @@
+/* ============================================================
+   SnapRec Studio — Unified Design Tokens
+   4 Curated Non-AI Studio Themes:
+   - obsidian (Default): Matte Carbon + Signal Orange
+   - paper: Daylight Alabaster + Deep Pine
+   - brass: Pine Charcoal + Champagne Brass
+   - lime: Neutral Graphite + Acid Chartreuse
+   ============================================================ */
+
+:root,
+[data-theme="obsidian"] {
+  --theme-name: "obsidian";
+  --bg-app: #111110;
+  --bg-stage: #0b0b0a;
+  --bg-stage-dot: rgba(244, 241, 234, 0.06);
+  --surface-1: #181816;
+  --surface-2: #21211e;
+  --surface-3: #2a2a26;
+  --surface-input: #131311;
+  --surface-glass: rgba(22, 22, 20, 0.92);
+  --surface-glass-strong: rgba(18, 18, 16, 0.96);
+
+  --border-subtle: rgba(244, 241, 234, 0.08);
+  --border-default: rgba(244, 241, 234, 0.13);
+  --border-strong: rgba(244, 241, 234, 0.22);
+
+  --text-primary: #f4f1ea;
+  --text-secondary: #c4c0b6;
+  --text-muted: #8b877e;
+
+  --accent: #ff5500;
+  --accent-hover: #ff6b22;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(255, 85, 0, 0.15);
+  --accent-soft-hover: rgba(255, 85, 0, 0.24);
+  --accent-border: rgba(255, 85, 0, 0.45);
+  --accent-glow: rgba(255, 85, 0, 0.28);
+
+  --record: #ef3e36;
+  --record-hover: #dc2f27;
+  --record-soft: rgba(239, 62, 54, 0.16);
+  --record-glow: rgba(239, 62, 54, 0.35);
+
+  --success: #2dd4a0;
+  --warning: #f59e0b;
+  --danger-text: #fca5a5;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.68);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --meter-off: rgba(244, 241, 234, 0.08);
+  --meter-low: #2dd4a0;
+  --meter-mid: #f59e0b;
+  --meter-high: #ef3e36;
+  --meter-sys: #fb923c;
+
+  --font-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", "SF Mono", Consolas, monospace;
+
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 15px;
+  --radius-pill: 999px;
+}
+
+/* Studio Paper — Daylight Editorial Light Mode */
+[data-theme="paper"] {
+  --theme-name: "paper";
+  --bg-app: #f3f0e8;
+  --bg-stage: #e7e2d7;
+  --bg-stage-dot: rgba(26, 25, 23, 0.08);
+  --surface-1: #fbf9f5;
+  --surface-2: #efebe2;
+  --surface-3: #e4dfd3;
+  --surface-input: #ffffff;
+  --surface-glass: rgba(251, 249, 245, 0.94);
+  --surface-glass-strong: rgba(255, 254, 251, 0.97);
+
+  --border-subtle: rgba(26, 25, 23, 0.08);
+  --border-default: rgba(26, 25, 23, 0.14);
+  --border-strong: rgba(26, 25, 23, 0.24);
+
+  --text-primary: #1a1917;
+  --text-secondary: #49463f;
+  --text-muted: #767268;
+
+  --accent: #146c43;
+  --accent-hover: #0f5132;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(20, 108, 67, 0.11);
+  --accent-soft-hover: rgba(20, 108, 67, 0.19);
+  --accent-border: rgba(20, 108, 67, 0.38);
+  --accent-glow: rgba(20, 108, 67, 0.22);
+
+  --record: #d92d20;
+  --record-hover: #b42318;
+  --record-soft: rgba(217, 45, 32, 0.11);
+  --record-glow: rgba(217, 45, 32, 0.26);
+
+  --success: #15803d;
+  --warning: #d97706;
+  --danger-text: #b42318;
+
+  --shadow-sm: 0 2px 6px rgba(26, 25, 23, 0.06);
+  --shadow-md: 0 10px 26px rgba(26, 25, 23, 0.12);
+  --shadow-lg: 0 24px 60px rgba(26, 25, 23, 0.2);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  --meter-off: rgba(26, 25, 23, 0.1);
+  --meter-low: #15803d;
+  --meter-mid: #d97706;
+  --meter-high: #d92d20;
+  --meter-sys: #0f766e;
+}
+
+/* Forest Brass — Deep Pine Charcoal + Champagne Gold */
+[data-theme="brass"] {
+  --theme-name: "brass";
+  --bg-app: #0d1210;
+  --bg-stage: #080c0a;
+  --bg-stage-dot: rgba(226, 190, 120, 0.07);
+  --surface-1: #131a17;
+  --surface-2: #1b2420;
+  --surface-3: #24302b;
+  --surface-input: #0f1512;
+  --surface-glass: rgba(19, 26, 23, 0.93);
+  --surface-glass-strong: rgba(15, 21, 18, 0.97);
+
+  --border-subtle: rgba(235, 229, 215, 0.08);
+  --border-default: rgba(235, 229, 215, 0.13);
+  --border-strong: rgba(226, 190, 120, 0.28);
+
+  --text-primary: #f2efe9;
+  --text-secondary: #c2c7be;
+  --text-muted: #7f8c84;
+
+  --accent: #e2be78;
+  --accent-hover: #edd095;
+  --accent-ink: #111513;
+  --accent-soft: rgba(226, 190, 120, 0.14);
+  --accent-soft-hover: rgba(226, 190, 120, 0.23);
+  --accent-border: rgba(226, 190, 120, 0.44);
+  --accent-glow: rgba(226, 190, 120, 0.25);
+
+  --record: #e05646;
+  --record-hover: #ca4334;
+  --record-soft: rgba(224, 86, 70, 0.16);
+  --record-glow: rgba(224, 86, 70, 0.34);
+
+  --success: #6bae94;
+  --warning: #e2be78;
+  --danger-text: #f8b4aa;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.7);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --meter-off: rgba(242, 239, 233, 0.08);
+  --meter-low: #6bae94;
+  --meter-mid: #e2be78;
+  --meter-high: #e05646;
+  --meter-sys: #d4a359;
+}
+
+/* Graphite & Acid Lime — Modern Creator Hardware */
+[data-theme="lime"] {
+  --theme-name: "lime";
+  --bg-app: #121214;
+  --bg-stage: #0a0a0c;
+  --bg-stage-dot: rgba(201, 246, 88, 0.06);
+  --surface-1: #19191c;
+  --surface-2: #222226;
+  --surface-3: #2c2c31;
+  --surface-input: #141417;
+  --surface-glass: rgba(25, 25, 28, 0.93);
+  --surface-glass-strong: rgba(19, 19, 22, 0.97);
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.22);
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #c7c7ce;
+  --text-muted: #8a8a94;
+
+  --accent: #c9f658;
+  --accent-hover: #d8fa7c;
+  --accent-ink: #111113;
+  --accent-soft: rgba(201, 246, 88, 0.14);
+  --accent-soft-hover: rgba(201, 246, 88, 0.23);
+  --accent-border: rgba(201, 246, 88, 0.45);
+  --accent-glow: rgba(201, 246, 88, 0.24);
+
+  --record: #ff3b30;
+  --record-hover: #e12b21;
+  --record-soft: rgba(255, 59, 48, 0.16);
+  --record-glow: rgba(255, 59, 48, 0.34);
+
+  --success: #4ade80;
+  --warning: #facc15;
+  --danger-text: #fca5a5;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.7);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --meter-off: rgba(255, 255, 255, 0.08);
+  --meter-low: #c9f658;
+  --meter-mid: #facc15;
+  --meter-high: #ff3b30;
+  --meter-sys: #38bdf8;
+}
+
+/* Instant crisp theme switching without awkward dark/light button lag */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+/* Shared SVG icon alignment */
+.ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  display: inline-block;
+}
+.ico-sm {
+  width: 13px;
+  height: 13px;
+}
+.ico-lg {
+  width: 18px;
+  height: 18px;
+}

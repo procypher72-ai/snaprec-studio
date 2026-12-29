@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <title>SnapRec Floating Bubble</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: var(--font-ui);
+    }
+
+    .bubble-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-app-region: drag;
+    }
+
+    .cam-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--bg-stage);
+      border: 4px solid var(--accent);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+      transition: border-radius 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cam-frame.rounded {
+      border-radius: 22px;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    video.mirrored {
+      transform: scaleX(-1);
+    }
+
+    .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      text-align: center;
+      padding: 16px;
+      pointer-events: none;
+    }
+
+    .hover-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-glass-strong);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--shadow-sm);
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      -webkit-app-region: no-drag;
+    }
+
+    .bubble-wrap:hover .hover-bar {
+      opacity: 1;
+    }
+
+    .hover-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      width: 24px;
+      height: 22px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .hover-btn:hover {
+      background: var(--surface-3);
+      color: var(--text-primary);
+    }
+
+    .hover-btn.close:hover {
+      background: var(--record);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="bubble-wrap">
+    <div id="camFrame" class="cam-frame">
+      <video id="bubbleVideo" autoplay playsinline muted class="mirrored"></video>
+      <div id="placeholder" class="placeholder">Connecting camera...</div>
+    </div>
+
+    <div class="hover-bar" title="Drag camera anywhere">
+      <button class="hover-btn" id="btnTiny" title="Extra Small">XS</button>
+      <button class="hover-btn" id="btnSmall" title="Small">S</button>
+      <button class="hover-btn" id="btnMed" title="Medium">M</button>
+      <button class="hover-btn" id="btnLarge" title="Large">L</button>
+      <button class="hover-btn close" id="btnClose" title="Hide Floating Bubble">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="bubble.js"></script>
+</body>
+</html>
